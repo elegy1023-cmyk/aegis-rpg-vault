@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-adQftCUy6DPRXVTJVDU+TxMbeFukQ6MBF6UUmcqNjqw=' 'sha256-5x6QGmE01ehpQ4XHyL3wsQJIJiREuAAmB/3M8wsZxc0=' 'sha256-7O6Pmvb9u8I13g8rgCY0PxJfcD/+UY+8Sz064ZqpCcA=' 'sha256-CZC+o7ZNS8oejUyJlInOkEPeqd0lZrKZUrJaWD3MotY=' 'sha256-8hQy4ipO0Cl1sMsAlxWeDsAGYpSo3YDrhMr5XP59w8k='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123d39">
+<title>DV_PLAN · 个人验证计划</title>
+<style>
+:root{--ink:#182d2a;--muted:#536b64;--teal:#086754;--deep:#123d39;--line:#d9e2dc;--surface:#fff;--bg:#f2f5f1;--soft:#e7efea;--gold:#ffce76;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}button{touch-action:manipulation}button:disabled{cursor:default;opacity:.48}
+[hidden]{display:none!important}
+#editor :focus-visible,#dv-dialog :focus-visible{outline:3px solid #26876d;outline-offset:2px}
+#editor{min-height:100vh}
+.dv-shell{width:min(1536px,100%);margin:auto;padding-inline:clamp(16px,4vw,68px)}
+.dv-mast{background:var(--deep);color:#fff}
+.dv-mast .dv-shell{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px}
+.dv-brand,.dv-session,.dv-actions,.dv-filters,.dv-panel-head,.dv-controls,.dv-tabs,.dv-line,.dv-caption,.dv-dialog-foot{display:flex;align-items:center;gap:10px}
+.dv-brand{font:700 20px/1.1 "IBM Plex Mono",Consolas,monospace;letter-spacing:.025em}
+.dv-logo{display:inline-grid;grid-template-columns:repeat(2,6px);grid-template-rows:repeat(2,6px);gap:3px;background:#caebd1;border-radius:8px;padding:8px}
+.dv-logo i{background:#165146;border-radius:1px}.dv-logo i:nth-child(2){opacity:.42}
+.dv-session{font-size:13px}.dv-save-status{display:inline-flex;align-items:center;gap:7px}.dv-save-status:before{content:"";background:#92dba8;width:7px;height:7px;border-radius:50%}.dv-save-status.pending:before{background:var(--gold)}
+.dv-lock{color:#fff;border:1px solid #54716c;border-radius:7px;background:transparent;min-height:34px;padding:4px 12px}
+.dv-hero{padding-block:clamp(24px,3.6vw,48px) 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.dv-caption{color:var(--muted);font-size:13px;font-weight:650;letter-spacing:.025em}.dv-caption span+span:before{content:"/";margin-right:10px;color:#99a8a0}
+.dv-title{margin:5px 0 0;font-size:clamp(29px,3.4vw,45px);line-height:1.25;letter-spacing:-.055em}
+.dv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 14px;border-radius:8px;background:#fff;border:1px solid #b9c9c0;font-weight:650;white-space:nowrap}
+.dv-btn:hover,.dv-quiet:hover{background:#eaf2ec}.dv-primary{background:var(--teal);color:white;border-color:var(--teal)}.dv-primary:hover{background:#075644}
+.dv-quiet{border:0;border-radius:6px;padding:4px 8px;background:transparent;color:var(--teal);font-weight:650}.dv-danger{color:#a43832}
+.dv-kpis{display:grid;grid-template-columns:1.25fr repeat(3,1fr);border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#fff}
+.dv-kpi{padding:13px clamp(12px,2vw,32px) 15px;min-width:0;display:grid;gap:3px;align-content:center}.dv-kpi+.dv-kpi{border-left:1px solid var(--line)}.dv-kpi:first-child{background:#e2eee5}
+.dv-kpi small{color:var(--muted);font-weight:650;font-size:13px}.dv-kpi strong{line-height:1.3;font-size:clamp(23px,2.25vw,33px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}.dv-kpi em{font-style:normal;font-weight:500;font-size:13px;letter-spacing:0}
+.dv-bar{height:5px;background:#d9e4dc;border-radius:3px;overflow:hidden;display:block}.dv-bar i{height:100%;display:block;background:#16816a}
+.dv-tabs{gap:clamp(12px,3vw,36px);border-bottom:1px solid #c9d6ce;margin-block:16px 18px}
+.dv-tab{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:13px 4px 11px;font-weight:700}
+.dv-tab[aria-selected=true]{border-color:var(--teal);color:var(--teal)}
+.dv-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:42px;overflow:hidden}
+.dv-panel-head{min-height:64px;justify-content:space-between;padding:15px 20px;gap:14px;flex-wrap:wrap}
+.dv-panel h2,.dv-dialog-head h2{margin:0;font-size:20px;letter-spacing:-.035em}.dv-count{color:var(--muted);font-size:13px;font-weight:550}
+.dv-filters{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8faf7;padding:11px 20px;flex-wrap:wrap;gap:8px}
+.dv-input,.dv-filters input,.dv-filters select{border:1px solid #c2cec6;background:#fff;border-radius:7px;min-height:37px;padding:6px 10px;min-width:0}
+.dv-search{flex:1 1 190px;max-width:360px}.dv-filters select{max-width:100%}
+.dv-table-wrap{overflow-x:auto}.dv-table{width:100%;border-collapse:collapse;font-size:14px}.dv-table th,.dv-table td{text-align:left;padding:11px 12px;vertical-align:middle}
+.dv-table th{font-size:12px;font-weight:650;color:var(--muted);border-bottom:1px solid var(--line);background:#f7f9f6;white-space:nowrap}
+.dv-table td{border-bottom:1px solid #e3e9e4}.dv-table tr:last-child td{border-bottom:none}.dv-table tr:hover td{background:#f4f8f3}
+.dv-table th:first-child,.dv-table td:first-child{padding-left:20px}.dv-table th:last-child,.dv-table td:last-child{padding-right:20px}
+.dv-num{font-family:"IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dv-task-btn{border:0;background:transparent;padding:0;color:var(--ink);font-weight:650;text-align:left;overflow-wrap:anywhere;line-height:1.45}.dv-task-btn:hover{color:var(--teal);text-decoration:underline}
+.dv-task-name{min-width:185px;max-width:440px}.dv-sub{color:var(--muted);font-size:12px}.dv-stage,.dv-status{display:inline-block;font-size:12px;font-weight:650;white-space:nowrap;padding:3px 8px;border-radius:5px;line-height:1.5}
+.dv-stage{background:#e6eeea;color:#2b4b41}.dv-stage.tr50{background:#d7e9e9;color:#234c4e}.dv-stage.tr85{background:#527789;color:#fff}.dv-stage.tr100{background:#273f56;color:#fff}
+.dv-status{border:1px solid transparent;background:#e9edeb;color:#4a5955}.dv-status.doing{background:#ffeb9c;color:#7b4600}.dv-status.done{background:#c6efce;color:#006100}
+.dv-mobile-list{display:none}.dv-empty{padding:35px 20px;color:var(--muted);text-align:center}
+.dv-weeks,.dv-rollups{padding:0 20px 20px;display:grid;gap:12px}.dv-week{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dv-week-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#edf4ee;border-bottom:1px solid var(--line);padding:10px 14px;font-weight:700}
+.dv-week-cols{display:grid;grid-template-columns:1fr 1fr}.dv-week-cols>div{padding:12px 15px}.dv-week-cols>div+div{border-left:1px solid var(--line)}
+.dv-week-cols p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0}.dv-week-cols b,.dv-field>span{font-size:13px;color:var(--muted)}
+.dv-roll{display:grid;grid-template-columns:minmax(100px,1fr) 2fr repeat(2,minmax(70px,1fr));align-items:center;gap:18px;border-top:1px solid var(--line);padding:16px 0 6px}
+.dv-roll strong,.dv-roll small{display:block}.dv-roll small{color:var(--muted);margin-bottom:5px}.dv-roll .dv-bar{margin-top:7px}
+.dv-sheet-picker{display:flex;align-items:center;gap:8px;max-width:100%;font-size:13px;font-weight:650}.dv-sheet-picker select{max-width:230px}
+.dv-preview-note{margin:0;padding:0 20px 14px;font-size:13px;color:var(--muted)}.dv-preview{overflow:auto;max-height:65vh;border-top:1px solid var(--line)}
+.dv-preview table{border-collapse:separate;border-spacing:0;width:max-content;font-size:13px}.dv-preview td,.dv-preview th{padding:7px 9px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;min-width:62px;max-width:330px;text-align:left}
+.dv-preview thead th,.dv-preview tbody th{background:#edf3ed;color:var(--muted);font-weight:600;text-align:center}.dv-preview thead th{position:sticky;top:0}.dv-preview tbody th{position:sticky;left:0;min-width:40px}
+.dv-dialog{border:0;padding:0;border-radius:14px;width:min(680px,calc(100% - 32px));max-height:min(88vh,900px);max-height:min(88dvh,900px);color:var(--ink);background:white;box-shadow:0 18px 75px #122b2c38}
+.dv-dialog[open]{display:flex;flex-direction:column}.dv-dialog::backdrop{background:#172c2aa8}.dv-dialog-head,.dv-dialog-foot{padding:14px 20px;flex:none}
+.dv-dialog-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.dv-dialog-foot{justify-content:space-between;border-top:1px solid var(--line);flex-wrap:wrap}
+.dv-fields{padding:18px 20px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.dv-field{display:grid;align-content:start;gap:4px;min-width:0}.dv-field-wide{grid-column:1/-1}.dv-field textarea{resize:vertical;min-height:74px}.dv-field input[readonly]{color:#496256;background:#f1f5f1}
+.dv-field input,.dv-field select,.dv-field textarea{width:100%}.dv-legend{grid-column:1/-1;margin:7px 0 0;border-top:1px solid var(--line);padding-top:13px;font-size:15px}
+.dv-notice{min-height:24px;color:var(--muted);font-size:13px}.dv-footer{padding-bottom:24px;color:var(--muted);text-align:right;font-size:12px}
+@media(max-width:900px){.dv-hero{align-items:flex-start;flex-direction:column}.dv-actions{flex-wrap:wrap}.dv-table th,.dv-table td{padding-inline:8px}.dv-task-name{min-width:158px}}
+@media(max-width:700px){
+.dv-shell{padding-inline:14px}.dv-mast .dv-shell{min-height:52px}.dv-brand{font-size:17px}.dv-session{gap:9px;font-size:12px}
+.dv-hero{padding:22px 0 16px;gap:14px}.dv-title{font-size:30px}.dv-hero .dv-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.dv-hero .dv-btn{padding-inline:6px}.dv-kpis{grid-template-columns:repeat(2,1fr)}.dv-kpi{padding:11px 14px}
+.dv-kpi:nth-child(3){border-left:0}.dv-kpi:nth-child(n+3){border-top:1px solid var(--line)}.dv-kpi small{font-size:12px}.dv-kpi strong{font-size:24px}
+.dv-tabs{margin:12px 0;justify-content:space-around;gap:4px}.dv-panel-head{padding:12px;min-height:56px}.dv-panel h2{font-size:18px}
+.dv-filters{padding:10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dv-search{grid-column:1/-1;width:100%;max-width:none}.dv-filters select{width:100%;padding-inline:4px;font-size:13px}
+.dv-table-wrap{display:none}.dv-mobile-list{display:block}.dv-card{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:7px}
+.dv-card:last-child{border-bottom:0}.dv-card-top,.dv-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px}.dv-card-top .dv-line{min-width:0;gap:6px}.dv-card-top .dv-sub{overflow-wrap:anywhere}
+.dv-card .dv-task-btn{font-size:16px}.dv-card-bottom{color:var(--muted);font-size:12px}.dv-card .dv-status{min-height:32px}
+.dv-weeks,.dv-rollups{padding:0 12px 12px}.dv-week-cols{grid-template-columns:1fr}.dv-week-cols>div+div{border-left:0;border-top:1px solid var(--line)}
+.dv-roll{grid-template-columns:1fr 1fr;gap:10px}.dv-dialog{width:100%;max-width:100%;max-height:91dvh;margin:auto 0 0;border-radius:16px 16px 0 0}
+.dv-dialog-head,.dv-dialog-foot,.dv-fields{padding:12px 16px}.dv-dialog-foot{padding-bottom:max(12px,env(safe-area-inset-bottom))}.dv-dialog input,.dv-dialog select,.dv-dialog textarea{font-size:16px}
+.dv-tabs button,.dv-dialog-foot button,.dv-actions button{min-height:42px}.dv-footer{text-align:left}
+}
+@media(max-width:370px){.dv-shell{padding-inline:10px}.dv-panel-head{gap:6px}.dv-fields{column-gap:8px}.dv-brand{font-size:15px}.dv-dialog-foot{column-gap:3px}.dv-controls{gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="editor" hidden>
+  <header class="dv-mast"><div class="dv-shell"><div class="dv-brand"><span class="dv-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>DV_PLAN</div><div class="dv-session"><span id="dv-saved" class="dv-save-status" role="status">本机存档</span><button type="button" class="dv-lock" data-action="lock">锁定</button></div></div></header>
+  <div class="dv-shell">
+    <section class="dv-hero"><div><div class="dv-caption"><span>个人工作表</span><span id="dv-sheet"></span></div><h1 class="dv-title">验证计划工作台</h1></div><div class="dv-actions"><button type="button" class="dv-btn" data-action="import">导入 Excel</button><button type="button" class="dv-btn" data-action="export">导出 Excel</button><button type="button" class="dv-btn dv-primary" data-action="save">保存到本机</button><input type="file" id="dv-file" accept=".xlsx" hidden></div></section>
+    <section id="dv-kpis" class="dv-kpis" aria-label="计划概览"></section>
+    <nav class="dv-tabs" role="tablist" aria-label="计划视图"><button type="button" class="dv-tab" id="dv-tab-tasks" role="tab" aria-controls="dv-panel" aria-selected="true" data-view="tasks">任务计划</button><button type="button" class="dv-tab" id="dv-tab-weeks" role="tab" aria-controls="dv-panel" aria-selected="false" data-view="weeks">每周记录</button><button type="button" class="dv-tab" id="dv-tab-rollups" role="tab" aria-controls="dv-panel" aria-selected="false" data-view="rollups">里程碑汇总</button><button type="button" class="dv-tab" id="dv-tab-workbook" role="tab" aria-controls="dv-panel" aria-selected="false" data-view="workbook" hidden>工作簿</button></nav>
+    <section class="dv-panel" id="dv-panel" role="tabpanel" aria-labelledby="dv-tab-tasks">
+      <div class="dv-panel-head"><div class="dv-line"><h2 id="dv-heading">任务清单</h2><span class="dv-count" id="dv-count"></span></div><div id="dv-tools" class="dv-controls"></div></div>
+      <div class="dv-filters" id="dv-filters"><input class="dv-search" type="search" id="dv-search" aria-label="搜索任务或备注" placeholder="搜索任务或备注"><select id="dv-stage" aria-label="筛选里程碑"></select><select id="dv-module" aria-label="筛选模块"></select><select id="dv-status" aria-label="筛选状态"></select></div>
+      <div id="dv-content"></div>
+    </section><footer class="dv-footer">存档保存在当前浏览器。更换设备时，可导出并导入整本 Excel。</footer>
+  </div>
+</main>
+<dialog class="dv-dialog" id="dv-dialog" aria-labelledby="dv-dialog-title"><div class="dv-dialog-head"><h2 id="dv-dialog-title"></h2><button type="button" class="dv-quiet" aria-label="关闭编辑窗口" data-dialog="close">关闭</button></div><div id="dv-fields" class="dv-fields"></div><div id="dv-dialog-foot" class="dv-dialog-foot"></div></dialog>
+<script>
+/*! fflate
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads").Worker}catch(e){}exports.default=e?function(r,n,o,a,s){var u=!1,i=new e(r+t,{eval:!0}).on("error",(function(e){return s(e,null)})).on("message",(function(e){return s(null,e)})).on("exit",(function(e){e&&!u&&s(Error("exited with code "+e),null)}));return i.postMessage(o,a),i.terminate=function(){return u=!0,e.prototype.terminate.call(i)},i}:function(e,t,r,n,o){setImmediate((function(){return o(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)}));var a=function(){};return{terminate:a,postMessage:a}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a,n){var o=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return o.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],n(s,null)}else n(null,r)},o.postMessage(s,a),o};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var l=a(o,0),c=l.b,p=l.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],l=n-t[o],c=u[t[o]-1]++<<l,p=c|(1<<l)-1;c<=p;++c)a[v[c]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},T=function(t){return(t+7)/8|0},D=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,ExtraFieldTooLong:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14};var C=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],I=function(t,n,r){var e=Error(n||C[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0;if(!u||r.f&&!r.l)return e||new n(0);var l=!e,p=l||2!=r.i,v=r.i;l&&(e=new n(3*u));var d=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}},g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,C=r.m,U=r.n,F=8*u;do{if(!w){g=S(t,m,1);var E=S(t,m+1,3);if(m+=3,!E){var Z=t[(J=T(m)+4)-4]|t[J-3]<<8,q=J+Z;if(q>u){v&&I(0);break}p&&d(b+Z),e.set(t.subarray(J,q),b),r.b=b+=Z,r.p=m=8*q,r.f=g;continue}if(1==E)w=x,z=k,C=9,U=5;else if(2==E){var O=S(t,m,31)+257,G=S(t,m+10,15)+4,L=O+S(t,m+5,31)+1;m+=14;for(var H=new n(L),j=new n(19),N=0;N<G;++N)j[s[N]]=S(t,m+3*N,7);m+=3*G;var P=M(j),B=(1<<P)-1,Y=y(j,P,1);for(N=0;N<L;){var J,K=Y[S(t,m,B)];if(m+=15&K,(J=K>>4)<16)H[N++]=J;else{var Q=0,R=0;for(16==J?(R=3+S(t,m,3),m+=2,Q=H[N-1]):17==J?(R=3+S(t,m,7),m+=3):18==J&&(R=11+S(t,m,127),m+=7);R--;)H[N++]=Q}}var V=H.subarray(0,O),W=H.subarray(O);C=M(V),U=M(W),w=y(V,C,1),z=y(W,U,1)}else I(1);if(m>F){v&&I(0);break}}p&&d(b+131072);for(var X=(1<<C)-1,$=(1<<U)-1,_=m;;_=m){var tt=(Q=w[A(t,m)&X])>>4;if((m+=15&Q)>F){v&&I(0);break}if(Q||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[N=tt-257]))-1)+h[N],m+=it);var rt=z[A(t,m)&$],et=rt>>4;if(rt||I(3),m+=15&rt,W=c[et],et>3){var it=o[et];W+=A(t,m)&(1<<it)-1,m+=it}if(m>F){v&&I(0);break}p&&d(b+131072);var ot=b+nt;if(b<W){var st=f-W,at=Math.min(W,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-W]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=C,r.d=z,r.n=U)}while(!g);return b!=e.length&&l?D(e,0,b):e.subarray(0,b)},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},E=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},Z=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(!s)return{t:N,l:0};if(1==s){var u=new n(i[0].s+1);return u[i[0].s]=1,{t:u,l:1}}i.sort((function(t,n){return t.f-n.f})),i.push({s:-1,f:25001});var h=i[0],f=i[1],l=0,c=1,p=2;for(i[0]={s:-1,f:h.f+f.f,l:h,r:f};c!=s-1;)h=i[i[l].f<i[p].f?l++:p++],f=i[l!=c&&i[l].f<i[p].f?l++:p++],i[c++]={s:-1,f:h.f+f.f,l:h,r:f};var v=a[0].s;for(o=1;o<s;++o)a[o].s>v&&(v=a[o].s);var d=new r(v+1),g=q(i[c-1],d,0);if(g>e){o=0;var y=0,m=g-e,b=1<<m;for(a.sort((function(t,n){return d[n.s]-d[t.s]||t.f-n.f}));o<s;++o){var w=a[o].s;if(!(d[w]>e))break;y+=b-(1<<g-d[w]),d[w]=e}for(y>>=m;y>0;){var x=a[o].s;d[x]<e?y-=1<<e-d[x]++-1:++o}for(;o>=0&&y;--o){var z=a[o].s;d[z]==e&&(--d[z],++y)}g=e}return{t:new n(d),l:g}},q=function(t,n,r){return-1==t.s?Math.max(q(t.l,n,r+1),q(t.r,n,r+1)):n[t.s]=r},O=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},G=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},L=function(t,n,r){var e=r.length,i=T(n+2);t[i]=255&e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},H=function(t,n,e,a,u,h,f,l,c,p,v){F(n,v++,e),++u[256];for(var d=Z(u,15),g=d.t,x=d.l,k=Z(h,15),M=k.t,S=k.l,A=O(g),T=A.c,D=A.n,C=O(M),I=C.c,U=C.n,q=new r(19),H=0;H<T.length;++H)++q[31&T[H]];for(H=0;H<I.length;++H)++q[31&I[H]];for(var j=Z(q,7),N=j.t,P=j.l,B=19;B>4&&!N[s[B-1]];--B);var Y,J,K,Q,R=p+5<<3,V=G(u,m)+G(h,b)+f,W=G(u,g)+G(h,M)+f+14+3*B+G(q,N)+2*q[16]+3*q[17]+7*q[18];if(c>=0&&R<=V&&R<=W)return L(n,v,t.subarray(c,c+p));if(F(n,v,1+(W<V)),v+=2,W<V){Y=y(g,x,0),J=g,K=y(M,S,0),Q=M;var X=y(N,P,0);for(F(n,v,D-257),F(n,v+5,U-1),F(n,v+10,B-4),v+=14,H=0;H<B;++H)F(n,v+3*H,N[s[H]]);v+=3*B;for(var $=[T,I],_=0;_<2;++_){var tt=$[_];for(H=0;H<tt.length;++H)F(n,v,X[rt=31&tt[H]]),v+=N[rt],rt>15&&(F(n,v,tt[H]>>5&127),v+=tt[H]>>12)}}else Y=w,J=m,K=z,Q=b;for(H=0;H<l;++H){var nt=a[H];if(nt>255){var rt;E(n,v,Y[257+(rt=nt>>18&31)]),v+=J[rt+257],rt>7&&(F(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;E(n,v,K[et]),v+=Q[et],et>3&&(E(n,v,nt>>5&8191),v+=o[et])}else E(n,v,Y[nt]),v+=J[nt]}return E(n,v,Y[256]),v+J[256]},j=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),N=new n(0),P=function(t,s,a,u,h,l){var c=l.z||t.length,v=new n(u+c+5*(1+Math.ceil(c/7e3))+h),d=v.subarray(u,v.length-h),g=l.l,y=7&(l.r||0);if(s){y&&(d[0]=l.r>>3);for(var m=j[s-1],b=m>>13,w=8191&m,x=(1<<a)-1,z=l.p||new r(32768),k=l.h||new r(x+1),M=Math.ceil(a/3),S=2*M,A=function(n){return(t[n]^t[n+1]<<M^t[n+2]<<S)&x},C=new e(25e3),I=new r(288),U=new r(32),F=0,E=0,Z=l.i||0,q=0,O=l.w||0,G=0;Z+2<c;++Z){var N=A(Z),P=32767&Z,B=k[N];if(z[P]=B,k[N]=P,O<=Z){var Y=c-Z;if((F>7e3||q>24576)&&(Y>423||!g)){y=H(t,d,0,C,I,U,E,q,G,Z-G,y),q=F=E=0,G=Z;for(var J=0;J<286;++J)I[J]=0;for(J=0;J<30;++J)U[J]=0}var K=2,Q=0,R=w,V=P-B&32767;if(Y>2&&N==A(Z-V))for(var W=Math.min(b,Y)-1,X=Math.min(32767,Z),$=Math.min(258,Y);V<=X&&--R&&P!=B;){if(t[Z+K]==t[Z+K-V]){for(var _=0;_<$&&t[Z+_]==t[Z+_-V];++_);if(_>K){if(K=_,Q=V,_>W)break;var tt=Math.min(V,_-2),nt=0;for(J=0;J<tt;++J){var rt=Z-V+J&32767,et=rt-z[rt]&32767;et>nt&&(nt=et,B=rt)}}}V+=(P=B)-(B=z[P])&32767}if(Q){C[q++]=268435456|f[K]<<18|p[Q];var it=31&f[K],ot=31&p[Q];E+=i[it]+o[ot],++I[257+it],++U[ot],O=Z+K,++F}else C[q++]=t[Z],++I[t[Z]]}}for(Z=Math.max(Z,O);Z<c;++Z)C[q++]=t[Z],++I[t[Z]];y=H(t,d,g,C,I,U,E,q,G,Z-G,y),g||(l.r=7&y|d[y/8|0]<<3,y-=7,l.h=k,l.p=z,l.i=Z,l.w=O)}else{for(Z=l.w||0;Z<c+g;Z+=65535){var st=Z+65535;st>=c&&(d[y/8|0]=g,st=c),y=L(d,y+1,t.subarray(Z,st))}l.i=c}return D(v,0,u+T(y)+h)},B=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),Y=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=B[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},J=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},K=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return P(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},Q=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},R=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var l in n+=h,a.prototype)n+=";"+u+".prototype."+l+"="+a.prototype[l];else n+=h}else r[u]=a}return n},V=[],W=function(t){var n=[];for(var r in t)t[r].buffer&&n.push((t[r]=new t[r].constructor(t[r])).buffer);return n},X=function(n,r,e,i){if(!V[e]){for(var o="",s={},a=n.length-1,u=0;u<a;++u)o=R(n[u],o,s);V[e]={c:R(n[a],o,s),e:s}}var h=Q({},V[e].e);return(0,t.default)(V[e].c+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage="+r+"}",e,h,W(h),i)},$=function(){return[n,r,e,i,o,s,h,c,x,k,v,C,y,M,S,A,T,D,I,U,Tt,it,ot]},_=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,j,N,y,F,E,Z,q,O,G,L,H,T,D,P,K,kt,it]},tt=function(){return[pt,gt,ct,Y,B]},nt=function(){return[vt,dt]},rt=function(){return[yt,ct,J]},et=function(){return[mt]},it=function(t){return postMessage(t,[t.buffer])},ot=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},st=function(t,n,r,e,i,o){var s=X(r,e,i,(function(t,n){s.terminate(),o(t,n)}));return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},at=function(t){return t.ondata=function(t,n){return postMessage([t,n],[t.buffer])},function(n){n.data.length?(t.push(n.data[0],n.data[1]),postMessage([n.data[0].length])):t.flush()}},ut=function(t,n,r,e,i,o,s){var a,u=X(t,e,i,(function(t,r){t?(u.terminate(),n.ondata.call(n,t)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0])):(r[1]&&u.terminate(),n.ondata.call(n,t,r[0],r[1])):s(r)}));u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,!!r),n.queuedSize+=t.length,u.postMessage([t,a=r],[t.buffer])},n.terminate=function(){u.terminate()},o&&(n.flush=function(){u.postMessage([])})},ht=function(t,n){return t[n]|t[n+1]<<8},ft=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},lt=function(t,n){return ft(t,n)+4294967296*ft(t,n+4)},ct=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},pt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ct(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},vt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},dt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},gt=function(t){return 10+(t.filename?t.filename.length+1:0)},yt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=J();i.p(n.dictionary),ct(t,2,i.d())}},mt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function bt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var wt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,i:32768,w:32768,z:32768},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e,32768-e.length),this.s.i=32768-e.length}}return t.prototype.p=function(t,n){this.ondata(K(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2)},t.prototype.flush=function(){this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2},t}();_e.Deflate=wt;var xt=function(){return function(t,n){ut([_,function(){return[at,wt]}],this,bt.call(this,t,n),(function(t){var n=new wt(t.data);onmessage=at(n)}),6,1)}}();function zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_],(function(t){return it(kt(t.data[0],t.data[1]))}),0,r)}function kt(t,n){return K(t,n||{},0,0)}_e.AsyncDeflate=xt,_e.deflate=zt,_e.deflateSync=kt;var Mt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var n=this.s.b,r=U(this.p,this.s,this.o);this.ondata(D(r,n,this.s.b),this.d),this.o=D(r,this.s.b-32768),this.s.b=this.o.length,this.p=D(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=Mt;var St=function(){return function(t,n){ut([$,function(){return[at,Mt]}],this,bt.call(this,t,n),(function(t){var n=new Mt(t.data);onmessage=at(n)}),7,0)}}();function At(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$],(function(t){return it(Tt(t.data[0],ot(t.data[1])))}),1,r)}function Tt(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=St,_e.inflate=At,_e.inflateSync=Tt;var Dt=function(){function t(t,n){this.c=Y(),this.l=0,this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&gt(this.o),n&&8,this.s);this.v&&(pt(r,this.o),this.v=0),n&&(ct(r,r.length-8,this.c.d()),ct(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){ut([_,tt,function(){return[at,wt,Dt]}],this,bt.call(this,t,n),(function(t){var n=new Dt(t.data);onmessage=at(n)}),8,1)}}();function It(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,tt,function(){return[Ut]}],(function(t){return it(Ut(t.data[0],t.data[1]))}),2,r)}function Ut(t,n){n||(n={});var r=Y(),e=t.length;r.p(t);var i=K(t,n,gt(n),8),o=i.length;return pt(i,n),ct(i,o-8,r.d()),ct(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct,_e.gzip=It,_e.compress=It,_e.gzipSync=Ut,_e.compressSync=Ut;var Ft=function(){function t(t,n){this.v=1,this.r=0,Mt.call(this,t,n)}return t.prototype.push=function(t,r){if(Mt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?vt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}Mt.prototype.c.call(this,r),!this.s.f||this.s.l||r||(this.v=T(this.s.p)+9,this.s={i:0},this.o=new n(0),this.push(new n(0),r))},t}();_e.Gunzip=Ft;var Et=function(){return function(t,n){var r=this;ut([$,nt,function(){return[at,Mt,Ft]}],this,bt.call(this,t,n),(function(t){var n=new Ft(t.data);n.onmember=function(t){return postMessage(t)},onmessage=at(n)}),9,0,(function(t){return r.onmember&&r.onmember(t)}))}}();function Zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,nt,function(){return[qt]}],(function(t){return it(qt(t.data[0],t.data[1]))}),3,r)}function qt(t,r){var e=vt(t);return e+8>t.length&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(dt(t)),r&&r.dictionary)}_e.AsyncGunzip=Et,_e.gunzip=Zt,_e.gunzipSync=qt;var Ot=function(){function t(t,n){this.c=J(),this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(yt(r,this.o),this.v=0),n&&ct(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Zlib=Ot;var Gt=function(){return function(t,n){ut([_,rt,function(){return[at,wt,Ot]}],this,bt.call(this,t,n),(function(t){var n=new Ot(t.data);onmessage=at(n)}),10,1)}}();function Lt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,rt,function(){return[Ht]}],(function(t){return it(Ht(t.data[0],t.data[1]))}),4,r)}function Ht(t,n){n||(n={});var r=J();r.p(t);var e=K(t,n,n.dictionary?6:2,4);return yt(e,n),ct(e,e.length-4,r.d()),e}_e.AsyncZlib=Gt,_e.zlib=Lt,_e.zlibSync=Ht;var jt=function(){function t(t,n){Mt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(mt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),Mt.prototype.c.call(this,n)},t}();_e.Unzlib=jt;var Nt=function(){return function(t,n){ut([$,et,function(){return[at,Mt,jt]}],this,bt.call(this,t,n),(function(t){var n=new jt(t.data);onmessage=at(n)}),11,0)}}();function Pt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,et,function(){return[Bt]}],(function(t){return it(Bt(t.data[0],ot(t.data[1])))}),5,r)}function Bt(t,n){return U(t.subarray(mt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Nt,_e.unzlib=Pt,_e.unzlibSync=Bt;var Yt=function(){function t(t,n){this.o=bt.call(this,t,n)||{},this.G=Ft,this.I=Mt,this.Z=jt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length)}else this.p=t;this.p.length>2&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Yt;var Jt=function(){function t(t,n){Yt.call(this,t,n),this.queuedSize=0,this.G=Et,this.I=St,this.Z=Nt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Yt.prototype.push.call(this,t,n)},t}();function Kt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Zt(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n,r):Pt(t,n,r)}function Qt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?Tt(t,n):Bt(t,n)}_e.AsyncDecompress=Jt,_e.decompress=Kt,_e.decompressSync=Qt;var Rt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=Q(i,s[1]),s=s[0]),s instanceof n?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Rt(s,a,e,i))}},Vt="undefined"!=typeof TextEncoder&&new TextEncoder,Wt="undefined"!=typeof TextDecoder&&new TextDecoder,Xt=0;try{Wt.decode(N,{stream:!0}),Xt=1}catch(t){}var $t=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:D(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},_t=function(){function t(t){this.ondata=t,Xt?this.t=new TextDecoder:this.p=N}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=$t(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=_t;var tn=function(){function t(t){this.ondata=t}return t.prototype.push=function(t,n){this.ondata||I(5),this.d&&I(4),this.ondata(nn(t),this.d=n||!1)},t}();function nn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Vt)return Vt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+(1047552&f)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return D(s,0,a)}function rn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Wt)return Wt.decode(t);var i=$t(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=tn,_e.strToU8=nn,_e.strFromU8=rn;var en=function(t){return 1==t?3:t<6?2:9==t?1:0},on=function(t,n){return n+30+ht(t,n+26)+ht(t,n+28)},sn=function(t,n,r){var e=ht(t,n+28),i=rn(t.subarray(n+46,n+46+e),!(2048&ht(t,n+8))),o=n+46+e,s=ft(t,n+20),a=r&&4294967295==s?an(t,o):[s,ft(t,n+24),ft(t,n+42)],u=a[0],h=a[1],f=a[2];return[ht(t,n+10),u,h,i,o+ht(t,n+30)+ht(t,n+32),f]},an=function(t,n){for(;1!=ht(t,n);n+=4+ht(t,n+2));return[lt(t,n+12),lt(t,n+4),lt(t,n+20)]},un=function(t){var n=0;if(t)for(var r in t){var e=t[r].length;e>65535&&I(9),n+=e+4}return n},hn=function(t,n,r,e,i,o,s,a){var u=e.length,h=r.extra,f=a&&a.length,l=un(h);ct(t,n,null!=s?33639248:67324752),n+=4,null!=s&&(t[n++]=20,t[n++]=r.os),t[n]=20,n+=2,t[n++]=r.flag<<1|(o<0&&8),t[n++]=i&&8,t[n++]=255&r.compression,t[n++]=r.compression>>8;var c=new Date(null==r.mtime?Date.now():r.mtime),p=c.getFullYear()-1980;if((p<0||p>119)&&I(10),ct(t,n,p<<25|c.getMonth()+1<<21|c.getDate()<<16|c.getHours()<<11|c.getMinutes()<<5|c.getSeconds()>>1),n+=4,-1!=o&&(ct(t,n,r.crc),ct(t,n+4,o<0?-o-2:o),ct(t,n+8,r.size)),ct(t,n+12,u),ct(t,n+14,l),n+=16,null!=s&&(ct(t,n,f),ct(t,n+6,r.attrs),ct(t,n+10,s),n+=14),t.set(e,n),n+=u,l)for(var v in h){var d=h[v],g=d.length;ct(t,n,+v),ct(t,n+2,g),t.set(d,n+4),n+=4+g}return f&&(t.set(a,n),n+=f),n},fn=function(t,n,r,e,i){ct(t,n,101010256),ct(t,n+8,r),ct(t,n+10,r),ct(t,n+12,e),ct(t,n+16,i)},ln=function(){function t(t){this.filename=t,this.c=Y(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=ln;var cn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new wt(n,(function(t,n){r.ondata(null,t,n)})),this.compression=8,this.flag=en(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,n)}},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=cn;var pn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new xt(n,(function(t,n,e){r.ondata(t,n,e)})),this.compression=8,this.flag=en(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=pn;var vn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;if(this.ondata||I(5),2&this.d)this.ondata(I(4+8*(1&this.d),0,1),null,!1);else{var e=nn(t.filename),i=e.length,o=t.comment,s=o&&nn(o),a=i!=t.filename.length||s&&o.length!=s.length,u=i+un(t.extra)+30;i>65535&&this.ondata(I(11,0,1),null,!1);var h=new n(u);hn(h,0,t,e,a,-1);var f=[h],l=function(){for(var t=0,n=f;t<n.length;t++)r.ondata(null,n[t],!1);f=[]},c=this.d;this.d=0;var p=this.u.length,v=Q(t,{f:e,u:a,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),c){var t=r.u[p+1];t?t.r():r.d=1}c=1}}),d=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(d+=i.length,f.push(i),o){var s=new n(16);ct(s,0,134695760),ct(s,4,t.crc),ct(s,8,d),ct(s,12,t.size),f.push(s),v.c=d,v.b=u+d+16,v.crc=t.crc,v.size=t.size,c&&v.r(),c=1}else c&&l()},this.u.push(v)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,!0):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=this.u;i<o.length;i++)e+=46+(h=o[i]).f.length+un(h.extra)+(h.o?h.o.length:0);for(var s=new n(e+22),a=0,u=this.u;a<u.length;a++){var h;hn(s,t,h=u[a],h.f,h.u,-h.c-2,r,h.o),t+=46+h.f.length+un(h.extra)+(h.o?h.o.length:0),r+=h.b}fn(s,t,this.u.length,e,r),this.ondata(null,s,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function dn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i={};Rt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),l=[],c=function(){for(var t=0;t<l.length;++t)l[t]()},p=function(t,n){xn((function(){e(t,n)}))};xn((function(){p=e}));var v=function(){var t=new n(u+22),r=a,e=u-a;u=0;for(var i=0;i<h;++i){var o=f[i];try{var s=o.c.length;hn(t,u,o,o.f,o.u,s);var l=30+o.f.length+un(o.extra),c=u+l;t.set(o.c,c),hn(t,a,o,o.f,o.u,s,u,o.m),a+=16+l+(o.m?o.m.length:0),u=c+s}catch(t){return p(t,null)}}fn(t,a,f.length,e,r),p(null,t)};s||v();for(var d=function(t){var n=o[t],r=i[n],e=r[0],h=r[1],d=Y(),g=e.length;d.p(e);var y=nn(n),m=y.length,b=h.comment,w=b&&nn(b),x=w&&w.length,z=un(h.extra),k=0==h.level?0:8,M=function(r,e){if(r)c(),p(r,null);else{var i=e.length;f[t]=Q(h,{size:g,crc:d.d(),c:e,f:y,m:w,u:m!=n.length||w&&b.length!=x,compression:k}),a+=30+m+z+i,u+=76+2*(m+z)+(x||0)+i,--s||v()}};if(m>65535&&M(I(11,0,1),null),k)if(g<16e4)try{M(null,kt(e,h))}catch(t){M(t,null)}else l.push(zt(e,h,M));else M(null,e)},g=0;g<h;++g)d(g);return c}function gn(t,r){r||(r={});var e={},i=[];Rt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],l=0==f.level?0:8,c=(M=nn(a)).length,p=f.comment,v=p&&nn(p),d=v&&v.length,g=un(f.extra);c>65535&&I(11);var y=l?kt(h,f):h,m=y.length,b=Y();b.p(h),i.push(Q(f,{size:h.length,crc:b.d(),c:y,f:M,m:v,u:c!=a.length||v&&p.length!=d,o:o,compression:l})),o+=30+c+g+m,s+=76+2*(c+g)+(d||0)+m}for(var w=new n(s+22),x=o,z=s-o,k=0;k<i.length;++k){var M;hn(w,(M=i[k]).o,M,M.f,M.u,M.c.length);var S=30+M.f.length+un(M.extra);w.set(M.c,M.o+S),hn(w,o,M,M.f,M.u,M.c.length,M.o,M.m),o+=16+S+(M.m?M.m.length:0)}return fn(w,o,i.length,z,x),w}_e.Zip=vn,_e.zip=dn,_e.zipSync=gn;var yn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=yn;var mn=function(){function t(){var t=this;this.i=new Mt((function(n,r){t.ondata(null,n,r)}))}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,n)}},t.compression=8,t}();_e.UnzipInflate=mn;var bn=function(){function t(t,n){var r=this;n<32e4?this.i=new Mt((function(t,n){r.ondata(null,t,n)})):(this.i=new St((function(t,n,e){r.ondata(t,n,e)})),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=D(t,0)),this.i.push(t,n)},t.compression=8,t}();_e.AsyncUnzipInflate=bn;var wn=function(){function t(t){this.onfile=t,this.k=[],this.o={0:yn},this.p=N}return t.prototype.push=function(t,r){var e=this;if(this.onfile||I(5),this.p||I(4),this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),(t=t.subarray(i)).length)return this.push(t,r)}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,l=this.c,c=l&&this.d,p=function(){var t,n=ft(h,a);if(67324752==n){s=1,u=a,v.d=null,v.c=0;var r=ht(h,a+6),i=ht(h,a+8),o=2048&r,c=8&r,p=ht(h,a+26),d=ht(h,a+28);if(f>a+30+p+d){var g=[];v.k.unshift(g),s=2;var y,m=ft(h,a+18),b=ft(h,a+22),w=rn(h.subarray(a+30,a+=30+p),!o);4294967295==m?(t=c?[-2]:an(h,a),m=t[0],b=t[1]):c&&(m=-1),a+=d,v.c=m;var x={name:w,compression:i,start:function(){if(x.ondata||I(5),m){var t=e.o[i];t||x.ondata(I(14,"unknown compression type "+i,1),null,!1),(y=m<0?new t(w):new t(w,m,b)).ondata=function(t,n,r){x.ondata(t,n,r)};for(var n=0,r=g;n<r.length;n++)y.push(r[n],!1);e.k[0]==g&&e.c?e.d=y:y.push(N,!0)}else x.ondata(null,N,!0)},terminate:function(){y&&y.terminate&&y.terminate()}};m>=0&&(x.size=m,x.originalSize=b),v.onfile(x)}return"break"}if(l){if(134695760==n)return u=a+=12+(-2==l&&8),s=3,v.c=0,"break";if(33639248==n)return u=a-=4,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=N,l<0){var d=h.subarray(0,s?u-12-(-2==l&&8)-(134695760==ft(h,u-16)&&4):a);c?c.push(d,!!s):this.k[+(2==s)].push(d)}if(2&s)return this.push(h.subarray(a),r);this.p=h.subarray(a)}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=wn;var xn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function zn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s={},a=function(t,n){xn((function(){e(t,n)}))};xn((function(){a=e}));for(var u=t.length-22;101010256!=ft(t,u);--u)if(!u||t.length-u>65558)return a(I(13,0,1),null),o;var h=ht(t,u+8);if(h){var f=h,l=ft(t,u+16),c=4294967295==l||65535==f;if(c){var p=ft(t,u-12);(c=101075792==ft(t,p))&&(f=h=ft(t,p+32),l=ft(t,p+48))}for(var v=r&&r.filter,d=function(r){var e=sn(t,l,c),u=e[0],f=e[1],p=e[2],d=e[3],g=e[4],y=on(t,e[5]);l=g;var m=function(t,n){t?(o(),a(t,null)):(n&&(s[d]=n),--h||a(null,s))};if(!v||v({name:d,size:f,originalSize:p,compression:u}))if(u)if(8==u){var b=t.subarray(y,y+f);if(p<524288||f>.8*p)try{m(null,Tt(b,{out:new n(p)}))}catch(t){m(t,null)}else i.push(At(b,{size:p},m))}else m(I(14,"unknown compression type "+u,1),null);else m(null,D(t,y,y+f));else m(null,null)},g=0;g<f;++g)d()}else a(null,{});return o}function kn(t,r){for(var e={},i=t.length-22;101010256!=ft(t,i);--i)(!i||t.length-i>65558)&&I(13);var o=ht(t,i+8);if(!o)return{};var s=ft(t,i+16),a=4294967295==s||65535==o;if(a){var u=ft(t,i-12);(a=101075792==ft(t,u))&&(o=ft(t,u+32),s=ft(t,u+48))}for(var h=r&&r.filter,f=0;f<o;++f){var l=sn(t,s,a),c=l[0],p=l[1],v=l[2],d=l[3],g=l[4],y=on(t,l[5]);s=g,h&&!h({name:d,size:p,originalSize:v,compression:c})||(c?8==c?e[d]=Tt(t.subarray(y,y+p),{out:new n(v)}):I(14,"unknown compression type "+c):e[d]=D(t,y,y+p))}return e}_e.unzip=zn,_e.unzipSync=kn;return _e});
+</script>
+<script>
+/* 个人计划的数据模型，以及保留整本 XLSX 的读取和写回。 */
+(() => {
+  'use strict';
+  const SHEET_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const SPACE_NS = 'http://www.w3.org/XML/1998/namespace';
+  const fields = ['stage', 'module', 'task', 'status', 'estimate', 'actual', 'remaining',
+    'start', 'end', 'actualStart', 'actualEnd', 'note'];
+  const headers = ['里程碑', '模块', '详情', '状态', '预期工作量', '实际工作量', '剩余工作量',
+    '预期开始时间', '预期完成时间', '实际开始时间', '实际完成时间', '注释', '周会时间', '本周周报', '下周计划'];
+  const column = n => String.fromCharCode(65 + n);
+  const descendants = (e, name) => Array.from(e.getElementsByTagNameNS('*', name));
+  const first = (e, name) => e?.getElementsByTagNameNS('*', name)[0];
+  const dayMs = 86400000;
+  const blank = value => value === '' || value == null;
+
+  function parseFile(files, path) {
+    if (!files[path]) throw Error('工作簿缺少文件 ' + path);
+    const contents = fflate.strFromU8(files[path]);
+    if (/<!DOCTYPE/i.test(contents)) throw Error('不支持含 DTD 声明的工作簿。');
+    const doc = new DOMParser().parseFromString(contents, 'application/xml');
+    if (first(doc, 'parsererror')) throw Error('工作簿 XML 无法读取：' + path);
+    return doc;
+  }
+
+  function pathFrom(source, target) {
+    const base = source.slice(0, source.lastIndexOf('/') + 1);
+    return new URL(target, 'https://xlsx.invalid/' + base).pathname.slice(1);
+  }
+
+  function packageParts(bytes, sheetName) {
+    const files = fflate.unzipSync(bytes);
+    const workbookPath = 'xl/workbook.xml';
+    const workbook = parseFile(files, workbookPath);
+    const relationsPath = 'xl/_rels/workbook.xml.rels';
+    const relations = parseFile(files, relationsPath);
+    const sheets = descendants(workbook, 'sheet');
+    const sheet = sheets.find(s => s.getAttribute('name') === sheetName) ?? (!sheetName && sheets.length === 1 ? sheets[0] : null);
+    if (!sheet) throw Error(sheetName ? '未找到原个人页「' + sheetName + '」。请选择含有该页的工作簿。' : '整本工作簿需要指定个人页名称。');
+    const links = descendants(relations, 'Relationship');
+    const target = links.find(rel => rel.getAttribute('Id') === sheet.getAttributeNS(REL_NS, 'id'));
+    if (!target || !target.getAttribute('Type').endsWith('/worksheet')) throw Error('所选页不是普通工作表。');
+    const path = pathFrom(workbookPath, target.getAttribute('Target'));
+    const shared = links.find(rel => rel.getAttribute('Type').endsWith('/sharedStrings'));
+    const strings = shared ? descendants(parseFile(files, pathFrom(workbookPath, shared.getAttribute('Target'))), 'si').map(stringText) : [];
+    const date1904 = /^(1|true)$/i.test(first(workbook, 'workbookPr')?.getAttribute('date1904') || '');
+    return {files, workbookPath, workbook, relationsPath, relations, sheets, sheet, path, xml: parseFile(files, path), strings, date1904};
+  }
+
+  function stringText(node) {
+    if (!node) return '';
+    // 跳过日文等文本可能附带的拼音注释，只读取正文和富文本片段。
+    return descendants(node, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  }
+
+  function readCell(cell, strings) {
+    if (!cell) return '';
+    const type = cell.getAttribute('t'), value = first(cell, 'v')?.textContent ?? '';
+    if (type === 's') return strings[Number(value)] ?? '';
+    if (type === 'inlineStr') return stringText(first(cell, 'is'));
+    if (type === 'e') throw Error('请先在 Excel 中处理单元格 ' + cell.getAttribute('r') + ' 的错误 ' + value);
+    return value !== '' && (!type || type === 'n') ? Number(value) : value;
+  }
+
+  function dateISO(value, use1904) {
+    if (blank(value)) return '';
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+    const n = Number(value);
+    const epoch = use1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, n < 60 ? 31 : 30);
+    const d = new Date(epoch + Math.trunc(n) * dayMs);
+    if (!Number.isFinite(d.getTime())) throw Error('无法识别工作表中的日期 ' + value);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function serial(value, use1904) {
+    if (blank(value)) return '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw Error('请输入有效日期 ' + value);
+    const ts = Date.parse(value + 'T00:00:00Z');
+    if (!Number.isFinite(ts) || new Date(ts).toISOString().slice(0, 10) !== value) throw Error('日期无效 ' + value);
+    const n = Math.round((ts - Date.UTC(use1904 ? 1904 : 1899, use1904 ? 0 : 11, use1904 ? 1 : 30)) / dayMs);
+    if (n < 0 || value > '9999-12-31') throw Error('日期超过 Excel 范围。');
+    return !use1904 && n <= 60 ? n - 1 : n;
+  }
+
+  function numberOrBlank(value) {
+    if (blank(value)) return '';
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) throw Error('工时须为非负数或留空：' + value);
+    return n;
+  }
+
+  function open(input, sheetName) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    const p = packageParts(bytes, sheetName);
+    const rows = descendants(first(p.xml, 'sheetData'), 'row');
+    const tasks = [], weeks = [];
+    let stage = '', module = '', planAnchor = '', actualAnchor = '';
+    let headerVerified = false;
+    for (const row of rows) {
+      const rowNo = Number(row.getAttribute('r'));
+      const cells = new Map(descendants(row, 'c').map(c => [c.getAttribute('r').replace(/\d+/g, ''), c]));
+      const val = col => readCell(cells.get(col), p.strings);
+      if (rowNo === 1) {
+        if (!headers.every((h, i) => String(val(column(i))).trim() === h)) {
+          throw Error('个人页表头不匹配。请使用 A～O 列的原 DV_PLAN 模板。');
+        }
+        headerVerified = true;
+        continue;
+      }
+      for (const [col, cell] of cells) {
+        if ((col.length > 1 || col > 'O') && (first(cell, 'f') || !blank(val(col)))) {
+          throw Error('个人页在 O 列后含有额外数据。请先使用原模板的个人页。');
+        }
+        const formula = first(cell, 'f');
+        if (formula) {
+          const expected = templateFormula(rowNo, col);
+          const normalize = s => s.replace(/\s+|_xlfn\./gi, '').toUpperCase();
+          const sharedChild = formula.getAttribute('t') === 'shared' && !formula.textContent;
+          if (!expected || (!sharedChild && normalize(formula.textContent) !== normalize(expected))) {
+            throw Error('含自定义公式 ' + cell.getAttribute('r') + '，当前编辑器支持原模板工时及排期公式。');
+          }
+        } else if ('HIJK'.includes(col) && templateFormula(rowNo, col) && !blank(val(col))) {
+          throw Error('日期单元格 ' + cell.getAttribute('r') + ' 含手填值，请恢复原模板的工作日排期公式。');
+        }
+      }
+      if (!blank(val('A'))) stage = String(val('A'));
+      if (!blank(val('B'))) module = String(val('B'));
+      if (rowNo === 2) {
+        planAnchor = dateISO(val('H'), p.date1904);
+        actualAnchor = dateISO(val('J'), p.date1904);
+      }
+      if (!blank(val('C'))) {
+        const t = {sourceRow: rowNo, stage, module};
+        for (let i = 2; i < fields.length; i++) {
+          let v = val(column(i));
+          if (i >= 4 && i <= 6) v = numberOrBlank(v);
+          if (i >= 7 && i <= 10) v = dateISO(v, p.date1904);
+          t[fields[i]] = v;
+        }
+        t.remainingMode = first(cells.get('G'), 'f') ? 'auto' : 'manual';
+        tasks.push(t);
+      } else if (['A','B','D','E','F','G','H','I','J','K','L'].some(col => !blank(val(col)))) {
+        throw Error('第 ' + rowNo + ' 行含进度或工时，但缺少任务名，请在原表中补齐。');
+      }
+      if (['M','N','O'].some(col => !blank(val(col)))) {
+        weeks.push({sourceRow: rowNo, date: dateISO(val('M'), p.date1904), summary: String(val('N')), next: String(val('O'))});
+      }
+    }
+    if (!headerVerified) throw Error('个人页缺少 A～O 列表头。');
+    return {bytes, sheetName: p.sheet.getAttribute('name'), sheetNames: p.sheets.map(s => s.getAttribute('name')),
+      tasks, weeks, planAnchor, actualAnchor};
+  }
+
+  // 与原表 WORKDAY(起算日 - 1, 累计工作日) 使用相同的周一至周五日历。
+  function workday(anchor, count) {
+    if (!anchor) return '';
+    serial(anchor, false);
+    let time = Date.parse(anchor + 'T00:00:00Z') - dayMs;
+    if (count > 0) {
+      do { time += dayMs; } while ([0, 6].includes(new Date(time).getUTCDay()));
+      const afterFirst = count - 1;
+      time += Math.floor(afterFirst / 5) * 7 * dayMs;
+      for (let i = 0; i < afterFirst % 5; i++) {
+        do { time += dayMs; } while ([0, 6].includes(new Date(time).getUTCDay()));
+      }
+    }
+    const d = new Date(time);
+    if (!Number.isFinite(d.getTime()) || d.getUTCFullYear() > 9999) throw Error('累计工期超出 Excel 支持的日期范围。');
+    return d.toISOString().slice(0, 10);
+  }
+
+  function recalc(book) {
+    for (const t of book.tasks) {
+      t.estimate = numberOrBlank(t.estimate);
+      t.actual = numberOrBlank(t.actual);
+      if (t.remainingMode !== 'manual') {
+        t.remaining = t.status === 'done' ? 0 : blank(t.estimate) || blank(t.actual) ? '' : Math.max(0, t.estimate - t.actual);
+      } else {
+        t.remaining = numberOrBlank(t.remaining);
+      }
+    }
+    for (const [effort, start, end, anchor] of [
+      ['estimate', 'start', 'end', book.planAnchor], ['actual', 'actualStart', 'actualEnd', book.actualAnchor]
+    ]) {
+      let days = 0;
+      for (const [i, t] of book.tasks.entries()) {
+        const numbered = !blank(t[effort]);
+        const before = Number(days.toFixed(8));
+        t[start] = i === 0 ? (anchor || '') : numbered ? workday(anchor, Math.floor(before) + 1) : '';
+        if (numbered && !String(t.note || '').startsWith('汇总')) days += t[effort] === 0 ? 1 : t[effort];
+        t[end] = numbered ? workday(anchor, Math.ceil(Number(days.toFixed(8)))) : '';
+      }
+    }
+    return book;
+  }
+
+  function scheduleFormula(row, effort, anchor, start) {
+    const tail = start ? row - 1 : row;
+    const efforts = '$' + effort + '$2:' + effort + tail, notes = '$L$2:L' + tail;
+    const sum = 'ROUND(SUMIFS(' + efforts + ',' + notes + ',"<>汇总*")+COUNTIFS(' + notes + ',"<>汇总*",' + efforts + ',"=0",' + efforts + ',"<>"),8)';
+    const offset = start ? 'INT(' + sum + ')+1' : 'ROUNDUP(' + sum + ',0)';
+    const base = '$' + anchor + '$2';
+    return 'IF(AND(ISNUMBER(' + effort + row + '),ISNUMBER(' + base + ')),WORKDAY(' + base + '-1,' + offset + '),"")';
+  }
+
+  function templateFormula(row, col) {
+    if (col === 'G') return 'IF(D' + row + '="done",0,IF(COUNT(E' + row + ':F' + row + ')=2,MAX(0,E' + row + '-F' + row + '),""))';
+    if (!['H','I','J','K'].includes(col)) return '';
+    const start = col === 'H' || col === 'J', planned = col === 'H' || col === 'I';
+    if (row === 2 && start) return '';
+    return scheduleFormula(row, planned ? 'E' : 'F', planned ? 'H' : 'J', start);
+  }
+
+  function writeCell(doc, row, col, value, style, formula, text = false) {
+    if (blank(value) && !formula && style == null) return;
+    const append = (parent, name) => parent.appendChild(doc.createElementNS(SHEET_NS, name));
+    const c = append(row, 'c');
+    c.setAttribute('r', col + row.getAttribute('r'));
+    if (style != null) c.setAttribute('s', style);
+    if (formula) {
+      append(c, 'f').textContent = formula;
+      if (blank(value)) c.setAttribute('t', 'str');
+      append(c, 'v').textContent = value ?? '';
+    } else if (!blank(value) && text) {
+      c.setAttribute('t', 'inlineStr');
+      const t = append(append(c, 'is'), 't');
+      t.setAttributeNS(SPACE_NS, 'xml:space', 'preserve');
+      t.textContent = String(value);
+    } else if (!blank(value)) {
+      append(c, 'v').textContent = String(value);
+    }
+  }
+
+  function workbookBytes(book) {
+    recalc(book);
+    if (!book.tasks.length) throw Error('请至少保留一项任务，再导出工作簿。');
+    for (const [i, t] of book.tasks.entries()) {
+      for (const [field,label] of [['task','任务名'],['stage','里程碑'],['module','模块']]) {
+        if (!String(t[field] ?? '').trim()) throw Error('请填写第 ' + (i + 1) + ' 项的' + label + '。');
+      }
+      if (!['wait', 'doing', 'done'].includes(t.status)) throw Error('第 ' + (i + 1) + ' 项的状态须为 wait / doing / done。');
+    }
+    book.weeks.forEach((w, i) => { if (!w.date) throw Error('请填写第 ' + (i + 1) + ' 份周报的周会日期。'); });
+    const p = packageParts(book.bytes, book.sheetName);
+    const sheetData = first(p.xml, 'sheetData'), xml = p.xml;
+    const templates = new Map(), styles = new Map(), groupStyles = new Map();
+    for (const row of descendants(sheetData, 'row')) {
+      const n = +row.getAttribute('r');
+      if (n === 1) continue;
+      templates.set(n, row);
+      for (const c of descendants(row, 'c')) {
+        const col = c.getAttribute('r').replace(/\d+/g, '');
+        if (c.hasAttribute('s')) {
+          const style = c.getAttribute('s');
+          styles.set(col + n, style);
+          if (!styles.has(col)) styles.set(col, style);
+          if (col === 'A' || col === 'B') groupStyles.set(col + ':' + readCell(c, p.strings), style);
+        }
+      }
+      row.remove();
+    }
+    const merges = [];
+    function group(col, start, end) {
+      if (end > start) merges.push(col + start + ':' + col + end);
+    }
+    for (const [idx, key] of ['stage', 'module'].entries()) {
+      for (let i = 0; i < book.tasks.length;) {
+        let j = i + 1;
+        while (j < book.tasks.length && book.tasks[j][key] === book.tasks[i][key] &&
+          (key !== 'module' || book.tasks[j].stage === book.tasks[i].stage)) j++;
+        if (!blank(book.tasks[i][key])) group(column(idx), i + 2, j + 1);
+        i = j;
+      }
+    }
+    const weeklyRows = new Map();
+    let weeklyEnd = 1;
+    for (const w of book.weeks) {
+      const length = str => String(str || '').split(/\r?\n/).filter(s => s.trim()).length;
+      const rows = Math.max(1, length(w.summary), length(w.next));
+      const start = weeklyEnd + 1;
+      weeklyEnd += rows;
+      const wrappedLines = (value, width) => String(value || '').split(/\r?\n/).reduce((count, line) =>
+        count + Math.max(1, Math.ceil(Array.from(line).reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 2 : 1), 0) / width)), 0);
+      const height = Math.max(21.95, Math.ceil(16 * Math.max(wrappedLines(w.summary, 70), wrappedLines(w.next, 52)) / rows));
+      for (let i = start; i <= weeklyEnd; i++) weeklyRows.set(i, {week: w, head: i === start, height});
+      for (const col of 'MNO') group(col, start, weeklyEnd);
+    }
+    const lastTask = book.tasks.length + 1, last = Math.max(lastTask, weeklyEnd);
+    for (let n = 2; n <= last; n++) {
+      const t = book.tasks[n - 2], prev = book.tasks[n - 3];
+      const sample = templates.get(t?.sourceRow) || templates.get(n) || templates.get(2);
+      const row = sample ? sample.cloneNode(false) : xml.createElementNS(SHEET_NS, 'row');
+      row.setAttribute('r', n);
+      row.setAttribute('spans', '1:15');
+      sheetData.appendChild(row);
+      if (t) {
+        for (const [i, field] of fields.entries()) {
+          const col = column(i), isDate = i >= 7 && i <= 10;
+          let v = t[field] ?? '', formula = '';
+          let style = t.sourceRow ? styles.get(col + t.sourceRow) : styles.get(col);
+          if (i <= 1) {
+            style = groupStyles.get(col + ':' + v) ?? style;
+            if (prev && prev[field] === v && (i === 0 || prev.stage === t.stage)) v = '';
+          }
+          if (isDate || (col === 'G' && t.remainingMode !== 'manual')) formula = templateFormula(n, col);
+          if (isDate) v = serial(v, p.date1904);
+          // 没有改动的文字沿用原单元格，保留共享字符串、富文本和字符间距。
+          if ((i < 4 || i === 11) && !blank(v) && t.sourceRow) {
+            const original = templates.has(t.sourceRow) && descendants(templates.get(t.sourceRow), 'c')
+              .find(c => c.getAttribute('r') === col + t.sourceRow);
+            if (original && readCell(original, p.strings) === v) {
+              const clone = row.appendChild(original.cloneNode(true));
+              clone.setAttribute('r', col + n);
+              continue;
+            }
+          }
+          writeCell(xml, row, col, v, style, formula, i < 4 || i === 11);
+        }
+      }
+      const entry = weeklyRows.get(n);
+      if (entry) {
+        row.setAttribute('ht', Math.min(409, Math.max(+(row.getAttribute('ht') || 0), entry.height)));
+        row.setAttribute('customHeight', '1');
+        if (entry.head) {
+          const w = entry.week;
+          for (const [col, v] of [['M',serial(w.date,p.date1904)], ['N',w.summary], ['O',w.next]]) {
+            writeCell(xml, row, col, v, styles.get(col + w.sourceRow) ?? styles.get(col), '', col !== 'M');
+          }
+        }
+      }
+    }
+    const mergeNode = first(xml, 'mergeCells');
+    if (mergeNode) {
+      mergeNode.replaceChildren();
+      mergeNode.setAttribute('count', merges.length);
+    }
+    if (merges.length) {
+      const m = mergeNode || xml.createElementNS(SHEET_NS, 'mergeCells');
+      if (!mergeNode) {
+        const following = Array.from(sheetData.parentNode.children).find(el =>
+          ['phoneticPr','conditionalFormatting','dataValidations','hyperlinks','printOptions','pageMargins','pageSetup','extLst'].includes(el.localName));
+        sheetData.parentNode.insertBefore(m, following || null);
+        m.setAttribute('count', merges.length);
+      }
+      for (const ref of merges) {
+        const mc = m.appendChild(xml.createElementNS(SHEET_NS, 'mergeCell'));
+        mc.setAttribute('ref', ref);
+      }
+    } else if (mergeNode) mergeNode.remove();
+    first(xml, 'dimension')?.setAttribute('ref', 'A1:O' + last);
+    for (const node of [...descendants(xml, 'conditionalFormatting'), ...descendants(xml, 'dataValidation')]) {
+      const range = node.getAttribute('sqref');
+      if (/^D2:D\d+$/.test(range)) node.setAttribute('sqref', 'D2:D' + lastTask);
+    }
+    const filter = first(xml, 'autoFilter');
+    if (filter) filter.setAttribute('ref', filter.getAttribute('ref').replace(/\d+$/, String(lastTask)));
+    const localId = String(p.sheets.indexOf(p.sheet));
+    for (const name of descendants(p.workbook, 'definedName')) {
+      if (name.getAttribute('localSheetId') === localId && name.getAttribute('name') === '_xlnm._FilterDatabase') {
+        name.textContent = name.textContent.replace(/\d+$/, String(lastTask));
+      }
+    }
+    function pack(path, doc) {
+      p.files[path] = fflate.strToU8(new XMLSerializer().serializeToString(doc));
+    }
+    // 行数、工期或公式有变化后，旧计算链上的行号会失效；让 Excel 重建整本依赖链。
+    const calc = first(p.workbook, 'calcPr');
+    if (calc) calc.setAttribute('fullCalcOnLoad', '1');
+    const chain = descendants(p.relations, 'Relationship').find(r => r.getAttribute('Type').endsWith('/calcChain'));
+    if (chain) {
+      const chainPath = pathFrom(p.workbookPath, chain.getAttribute('Target'));
+      delete p.files[chainPath];
+      chain.remove();
+      const types = parseFile(p.files, '[Content_Types].xml');
+      descendants(types, 'Override').find(t => t.getAttribute('PartName') === '/' + chainPath)?.remove();
+      pack('[Content_Types].xml', types);
+      pack(p.relationsPath, p.relations);
+    }
+    pack(p.path, xml);
+    pack(p.workbookPath, p.workbook);
+    return fflate.zipSync(p.files, {level: 4});
+  }
+  function preview(book, sheetName) {
+    const p = packageParts(book.bytes, sheetName);
+    const maxRows = 500, maxCols = 50;
+    const styleLink = descendants(p.relations, 'Relationship').find(r => r.getAttribute('Type').endsWith('/styles'));
+    const styles = styleLink && parseFile(p.files, pathFrom(p.workbookPath, styleLink.getAttribute('Target')));
+    const xfs = Array.from(first(styles, 'cellXfs')?.children || []);
+    const customFormats = new Map(Array.from(first(styles, 'numFmts')?.children || [])
+      .map(el => [Number(el.getAttribute('numFmtId')), el.getAttribute('formatCode')]));
+    const colStyles = descendants(p.xml, 'col').filter(c => c.hasAttribute('style')).map(c => ({
+      min: Number(c.getAttribute('min')), max: Number(c.getAttribute('max')), style: Number(c.getAttribute('style'))}));
+    const rows = [];
+    let truncated = false, width = 0;
+    for (const source of descendants(first(p.xml, 'sheetData'), 'row')) {
+      const r = Number(source.getAttribute('r'));
+      for (const cell of descendants(source, 'c')) {
+        const type = cell.getAttribute('t');
+        let value = type === 'e' ? first(cell,'v')?.textContent : readCell(cell, p.strings);
+        if (blank(value)) continue;
+        const letters = cell.getAttribute('r').replace(/\d/g,'');
+        const c = [...letters].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0);
+        if (r > maxRows || c > maxCols) { truncated = true; continue; }
+        if (typeof value === 'number') {
+          const styleIndex = cell.getAttribute('s') ?? source.getAttribute('s') ?? colStyles.find(s => s.min <= c && c <= s.max)?.style ?? 0;
+          const fmtId = Number(xfs[styleIndex]?.getAttribute('numFmtId') || 0);
+          const code = customFormats.get(fmtId)?.split(';')[0].replace(/"[^"]*"|\\./g,'') || '';
+          if ((fmtId >= 14 && fmtId <= 17) || fmtId === 22 || /[yd]/i.test(code)) {
+            value = dateISO(value, p.date1904);
+          } else if ([9,10].includes(fmtId) || code.includes('%')) {
+            const digits = fmtId === 10 ? 2 : /\.(0+)%/.exec(code)?.[1].length || 0;
+            value = (value * 100).toFixed(Math.min(digits, 12)) + '%';
+          }
+        } else if (type === 'b') value = value === '1' ? 'TRUE' : 'FALSE';
+        rows[r - 1] ??= [];
+        rows[r - 1][c - 1] = String(value);
+        width = Math.max(width, c);
+      }
+    }
+    return {name:sheetName, truncated, rows:Array.from({length:rows.length},
+      (_,i) => Array.from({length:width}, (_,j) => rows[i]?.[j] ?? ''))};
+  }
+  globalThis.PlanBook = {open, export: workbookBytes, recalc, preview};
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const root = byId("editor"), dialog = byId("dv-dialog");
+  const filters = {search:"", stage:"", module:"", status:""};
+  const labels = {wait:"待开始", doing:"进行中", done:"已完成"};
+  const number = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 4});
+  let book, view = "tasks", active = null, previewName = "";
+
+  function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[ch]);
+  }
+  function button(label, action, css = "dv-btn", extra = "") {
+    return '<button type="button" class="' + css + '" data-action="' + action + '" ' + extra + '>' + safe(label) + '</button>';
+  }
+  function options(values, value) {
+    return values.map(([key, title]) => '<option value="' + safe(key) + '"' + (String(value ?? "") === String(key) ? " selected" : "") + '>' + safe(title) + '</option>').join("");
+  }
+  function unique(field) {
+    return [...new Set(book.tasks.map(t => t[field]).filter(Boolean))];
+  }
+  function fillFilter(key, values, title) {
+    if (!values.includes(filters[key])) filters[key] = "";
+    byId("dv-" + key).innerHTML = options([["",title],...values.map(v => [v,labels[v] ?? v])], filters[key]);
+  }
+  function fmt(value) { return value === "" || value == null ? "—" : number.format(value); }
+  function sum(items, field) { return items.reduce((n, item) => n + (Number(item[field]) || 0), 0); }
+  function stageTag(stage) {
+    const tone = ["TR50","TR85","TR100"].includes(stage) ? stage.toLowerCase() : "";
+    return '<span class="dv-stage ' + tone + '">' + safe(stage || "未分组") + '</span>';
+  }
+  function statusList(value) {
+    return Object.hasOwn(labels, value) ? Object.entries(labels) : [[value || "",value || "未填写"],...Object.entries(labels)];
+  }
+  function statusSelect(task, index) {
+    const tone = Object.hasOwn(labels, task.status) ? task.status : "";
+    return '<select class="dv-status ' + tone + '" aria-label="' + safe("更新状态 · " + task.task) + '" data-status="' + index + '">' + options(statusList(task.status), task.status) + '</select>';
+  }
+  function matches(task) {
+    const search = filters.search.trim().toLocaleLowerCase();
+    return (!filters.stage || task.stage === filters.stage) && (!filters.module || task.module === filters.module) && (!filters.status || task.status === filters.status)
+      && (!search || [task.task,task.note,task.stage,task.module].some(v => String(v ?? "").toLocaleLowerCase().includes(search)));
+  }
+  function workRows() { return book.tasks.filter(t => !String(t.note || "").trimStart().startsWith("汇总")); }
+  function renderStats() {
+    const rows = workRows(), total = rows.length, done = rows.filter(t => t.status === "done").length;
+    const doing = rows.filter(t => t.status === "doing").length;
+    const rate = total ? Math.round(done / total * 100) : 0;
+    byId("dv-kpis").innerHTML =
+      '<div class="dv-kpi"><small>任务完成率</small><strong>' + rate + '<em> %</em></strong><span class="dv-bar"><i style="width:' + rate + '%"></i></span></div>' +
+      '<div class="dv-kpi"><small>已完成 / 总任务</small><strong>' + done + '<em> / ' + total + ' 项</em></strong></div>' +
+      '<div class="dv-kpi"><small>进行中的任务</small><strong>' + doing + '<em> 项</em></strong></div>' +
+      '<div class="dv-kpi"><small>累计实际投入</small><strong>' + fmt(sum(rows,"actual")) + '<em> 人天</em></strong></div>';
+  }
+  function taskLink(t,i) {
+    return button(t.task || "未命名任务","edit-task","dv-task-btn",'data-index="' + i + '"');
+  }
+  function renderTasks() {
+    fillFilter("stage",unique("stage"),"全部里程碑");
+    fillFilter("module",unique("module"),"全部模块");
+    fillFilter("status",[...new Set([...Object.keys(labels),...unique("status")])],"全部状态");
+    const rows = book.tasks.map((t,i) => ({t,i})).filter(({t}) => matches(t));
+    byId("dv-count").textContent = rows.length + " / " + book.tasks.length + " 项";
+    byId("dv-tools").innerHTML = button("排期设置","anchors","dv-quiet") + button("＋ 新增任务","add-task","dv-btn dv-primary");
+    if (!rows.length) {
+      byId("dv-content").innerHTML = '<div class="dv-empty">' + (book.tasks.length ? '当前筛选没有匹配的任务。 ' + button("清除筛选","clear","dv-quiet") : '当前计划还没有任务。') + '</div>';return;
+    }
+    const desktop = rows.map(({t,i}) => '<tr><td>' + stageTag(t.stage) + '</td><td>' + safe(t.module || "—") + '</td><td class="dv-task-name">' + taskLink(t,i) +
+      '</td><td>' + statusSelect(t,i) + '</td><td class="dv-num">' + fmt(t.estimate) + '</td><td class="dv-num">' + fmt(t.actual) + '</td><td class="dv-num">' + fmt(t.remaining) + '</td><td class="dv-num">' + safe(t.end || "—") + '</td></tr>').join("");
+    const mobile = rows.map(({t,i}) => '<article class="dv-card"><div class="dv-card-top"><div class="dv-line">' + stageTag(t.stage) + '<span class="dv-sub">' + safe(t.module || "—") +
+      '</span></div>' + statusSelect(t,i) + '</div>' + taskLink(t,i) + '<div class="dv-card-bottom"><span>实际 ' + fmt(t.actual) + ' / 预计 ' + fmt(t.estimate) + ' 人天</span><span>' + (t.end ? '计划完成 ' + safe(t.end) : '未排期') + '</span></div></article>').join("");
+    byId("dv-content").innerHTML = '<div class="dv-table-wrap"><table class="dv-table"><thead><tr>' + ["里程碑","模块","验证任务","状态","预计人天","实际人天","剩余人天","计划完成"].map(s => "<th scope=\"col\">" + s + "</th>").join("") + '</tr></thead><tbody>' + desktop + '</tbody></table></div><div class="dv-mobile-list">' + mobile + '</div>';
+  }
+  function renderWeeks() {
+    byId("dv-count").textContent = book.weeks.length + " 期";
+    byId("dv-tools").innerHTML = button("＋ 新增周报","add-week","dv-btn dv-primary");
+    const cards = book.weeks.map((w,i) => ({w,i})).reverse().map(({w,i}) => '<article class="dv-week"><div class="dv-week-head"><span>' + safe(w.date || "未填周会日期") + '</span>' +
+      button("编辑周报","edit-week","dv-quiet",'data-index="' + i + '"') + '</div><div class="dv-week-cols"><div><b>本周周报</b><p>' + safe(w.summary || "—") + '</p></div><div><b>下周计划</b><p>' + safe(w.next || "—") + '</p></div></div></article>').join("");
+    byId("dv-content").innerHTML = cards ? '<div class="dv-weeks">' + cards + '</div>' : '<div class="dv-empty">尚无每周记录。</div>';
+  }
+  function renderRollups() {
+    const stages = new Map();
+    for (const t of workRows()) { const stage = t.stage || ""; if (!stages.has(stage)) stages.set(stage,[]);stages.get(stage).push(t); }
+    byId("dv-count").textContent = stages.size + " 个里程碑";
+    byId("dv-tools").innerHTML = button("排期设置","anchors","dv-quiet");
+    const items = [...stages].map(([stage,rows]) => {
+      const done = rows.filter(t => t.status === "done").length;
+      return '<div class="dv-roll"><div>' + stageTag(stage) + '</div><div><small>已完成</small><strong>' + done + ' / ' + rows.length + ' 项</strong><span class="dv-bar"><i style="width:' + Math.round(done / rows.length * 100) + '%"></i></span></div><div><small>预计 / 实际人天</small><strong>' + fmt(sum(rows,"estimate")) + ' / ' + fmt(sum(rows,"actual")) + '</strong></div><div><small>剩余人天</small><strong>' + fmt(sum(rows,"remaining")) + '</strong></div></div>';
+    }).join("");
+    byId("dv-content").innerHTML = items ? '<div class="dv-rollups">' + items + '</div>' : '<div class="dv-empty">新增任务后可查看里程碑汇总。</div>';
+  }
+  function columnLabel(index) {
+    let n=index+1, label="";
+    while (n>0) { n--;label=String.fromCharCode(65+n%26)+label;n=Math.floor(n/26); }
+    return label;
+  }
+  function renderWorkbook() {
+    const names=book.sheetNames.filter(name => name!==book.sheetName);
+    if (!names.includes(previewName)) previewName=names[0];
+    byId("dv-count").textContent=book.sheetNames.length+" 张工作表";
+    byId("dv-tools").innerHTML='<label class="dv-sheet-picker">查看工作表<select class="dv-input" id="dv-preview-sheet">'+options(names.map(name=>[name,name]),previewName)+'</select></label>';
+    const content=byId("dv-content");
+    try {
+      const result=window.PlanBook.preview(book,previewName), rows=result.rows;
+      const columns=rows.reduce((max,row)=>Math.max(max,row.length),0);
+      const caption='<p class="dv-preview-note">此处显示导入时的单元格内容。可编辑的个人页为「'+safe(book.sheetName)+'」。'+(result.truncated ? "当前仅预览部分区域，完整内容可导出查看。" : "")+'</p>';
+      if (!columns) { content.innerHTML=caption+'<div class="dv-empty">工作表中没有可预览的单元格。</div>';return; }
+      const head=Array.from({length:columns},(_,i)=>'<th scope="col">'+columnLabel(i)+'</th>').join("");
+      const body=rows.map((row,i)=>'<tr><th scope="row">'+(i+1)+'</th>'+Array.from({length:columns},(_,j)=>'<td>'+safe(row[j] ?? "")+'</td>').join("")+'</tr>').join("");
+      content.innerHTML=caption+'<div class="dv-preview" tabindex="0" aria-label="工作表预览，可横向滚动"><table aria-label="'+safe(previewName)+'"><thead><tr><th></th>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+    } catch(err) { content.replaceChildren();const note=document.createElement("p");note.className="dv-empty";note.textContent="无法预览本页。"+err.message;content.append(note); }
+  }
+  function render() {
+    renderStats();
+    byId("dv-tab-workbook").hidden=book.sheetNames.length<=1;
+    for (const el of root.querySelectorAll("[data-view]")) {
+      const selected = el.dataset.view === view;
+      el.setAttribute("aria-selected",String(selected));el.tabIndex = selected ? 0 : -1;
+    }
+    byId("dv-panel").setAttribute("aria-labelledby","dv-tab-" + view);
+    byId("dv-filters").hidden = view !== "tasks";
+    byId("dv-heading").textContent = {tasks:"任务清单",weeks:"每周记录",rollups:"里程碑汇总",workbook:"其他工作表"}[view];
+    if (view === "tasks") renderTasks(); else if (view === "weeks") renderWeeks();else if (view==="rollups") renderRollups();else renderWorkbook();
+  }
+  function setDirty(value) {
+    const status = byId("dv-saved");
+    status.classList.toggle("pending",Boolean(value));
+    status.textContent = value ? "有未保存的修改" : "本机存档";
+  }
+  function markChanged() {
+    window.PlanBook.recalc(book);
+    setDirty(true);
+    window.PlanHost.changed();
+  }
+  function field(key,title,value,{type="text",wide=false,choices=null,readonly=false,list=null,rows=4}={}) {
+    const attr = ' class="dv-input" data-field="' + key + '"' + (["task","stage","module","date"].includes(key) ? ' required' : '');
+    let input;
+    if (choices) input = '<select' + attr + '>' + options(choices,value) + '</select>';
+    else if (type === "textarea") input = '<textarea' + attr + ' rows="' + rows + '">' + safe(value) + '</textarea>';
+    else input = '<input' + attr + ' type="' + type + '" value="' + safe(value) + '"' + (readonly ? ' readonly' : '') + (list ? ' list="dv-list-' + key + '"' : '') + (type === "number" ? ' min="0" step="any" inputmode="decimal"' : '') + '>';
+    const suggestions = list ? '<datalist id="dv-list-' + key + '">' + list.map(v => '<option value="' + safe(v) + '"></option>').join("") + '</datalist>' : '';
+    return '<label class="dv-field' + (wide ? ' dv-field-wide' : '') + '"><span>' + safe(title) + '</span>' + input + '</label>' + suggestions;
+  }
+  function dialogAction(label,action,css="dv-btn",disabled=false) {
+    return '<button type="button" class="' + css + '" data-dialog="' + action + '"' + (disabled ? ' disabled' : '') + '>' + safe(label) + '</button>';
+  }
+  function showDialog(kind,item) {
+    active = {kind,item};
+    const f = byId("dv-fields"), t = item, title = byId("dv-dialog-title");
+    let list;
+    if (kind === "task") {
+      title.textContent = "编辑验证任务";list = book.tasks;
+      f.innerHTML = field("task","验证任务",t.task,{type:"textarea",wide:true,rows:2}) +
+        field("stage","里程碑",t.stage,{list:unique("stage")}) + field("module","模块",t.module,{list:unique("module")}) +
+        field("status","任务状态",t.status,{choices:statusList(t.status)}) +
+        field("remainingMode","剩余工期计算",t.remainingMode || "auto",{choices:[["auto","按预计与实际工期计算"],["manual","手动填写"]]}) +
+        field("estimate","预计工期（人天）",t.estimate,{type:"number"}) + field("actual","累计实际工期（人天）",t.actual,{type:"number"}) +
+        field("remaining","剩余工期（人天）",t.remaining,{type:"number",readonly:t.remainingMode !== "manual"}) +
+        '<h3 class="dv-legend">工作日排期</h3>' +
+        [["start","计划开始"],["end","计划完成"],["actualStart","实际开始"],["actualEnd","实际完成"]].map(([key,label]) => field(key,label,t[key],{type:"date",readonly:true})).join("") +
+        field("note","备注",t.note,{type:"textarea",wide:true,rows:2});
+    } else if (kind === "week") {
+      title.textContent = "编辑每周记录";list = book.weeks;
+      f.innerHTML = field("date","周会日期",t.date,{type:"date",wide:true}) + field("summary","本周周报（每条一行）",t.summary,{type:"textarea",wide:true,rows:5}) + field("next","下周计划（每条一行）",t.next,{type:"textarea",wide:true,rows:5});
+    } else {
+      title.textContent = "排期设置";
+      f.innerHTML = field("planAnchor","计划起算日",book.planAnchor,{type:"date"}) + field("actualAnchor","实际起算日",book.actualAnchor,{type:"date"}) + '<div class="dv-sub dv-field-wide">更改起算日或任务顺序后，计划日期与实际日期将分别按工作日重算。</div>';
+    }
+    const controls = list ? '<div class="dv-controls">' + dialogAction("上移","up","dv-btn",list.indexOf(t)===0) + dialogAction("下移","down","dv-btn",list.indexOf(t)===list.length-1) + dialogAction("删除","delete","dv-quiet dv-danger",kind==="task" && list.length===1) + '</div>' : '<span></span>';
+    byId("dv-dialog-foot").innerHTML = controls + dialogAction("完成编辑","close","dv-btn dv-primary");
+    if (!dialog.open) dialog.showModal();
+  }
+  byId("dv-fields").addEventListener("input",e => {
+    const el = e.target, key = el.dataset.field;
+    if (!active || !key || el.readOnly) return;
+    el.setCustomValidity("");
+    if (el.type === "number" && !el.validity.valid) { el.reportValidity();return; }
+    const old = active.item[key];
+    active.item[key] = el.type === "number" && el.value !== "" ? Number(el.value) : el.value;
+    try { markChanged(); } catch (err) {
+      active.item[key] = old;window.PlanBook.recalc(book);el.setCustomValidity(err.message);el.reportValidity();return;
+    }
+    if (["task","stage","module"].includes(key) && !el.value.trim()) el.setCustomValidity("请填写此项，再完成编辑。");
+    if (active.kind !== "task") return;
+    const remaining = dialog.querySelector('[data-field="remaining"]');
+    remaining.readOnly = active.item.remainingMode !== "manual";
+    if (remaining.readOnly) remaining.value = active.item.remaining ?? "";
+    for (const date of ["start","end","actualStart","actualEnd"]) dialog.querySelector('[data-field="' + date + '"]').value = active.item[date] || "";
+  });
+  function dialogValid() {
+    const invalid = byId("dv-fields").querySelector(":invalid");
+    if (invalid) invalid.reportValidity();
+    return !invalid;
+  }
+  dialog.addEventListener("cancel",e => { if (!dialogValid()) e.preventDefault(); });
+  dialog.addEventListener("click",e => {
+    const action = e.target.closest("[data-dialog]")?.dataset.dialog;
+    if (!action || !active) return;
+    if (action !== "delete" && !dialogValid()) return;
+    if (action === "close") { dialog.close();return; }
+    const list = active.kind === "task" ? book.tasks : book.weeks, i = list.indexOf(active.item);
+    if (i < 0) return;
+    if (action === "delete") {
+      if (!confirm("确定删除这" + (active.kind === "task" ? "项任务" : "期周报") + "？")) return;
+      list.splice(i,1);markChanged();dialog.close();return;
+    }
+    const j = i + (action === "up" ? -1 : 1);
+    if (j < 0 || j >= list.length) return;
+    [list[i],list[j]] = [list[j],list[i]];markChanged();showDialog(active.kind,active.item);
+  });
+  dialog.addEventListener("close",() => {active = null;if (book) render();});
+  function today() {
+    const now = new Date();
+    return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+  }
+  const blankFilters = () => { Object.assign(filters,{search:"",stage:"",module:"",status:""});byId("dv-search").value = ""; };
+  root.addEventListener("click",e => {
+    const btn = e.target.closest("button");if (!btn) return;
+    if (btn.dataset.view) { view = btn.dataset.view;render();return; }
+    const action = btn.dataset.action, index = Number(btn.dataset.index);
+    switch(action) {
+      case "edit-task": showDialog("task",book.tasks[index]);break;
+      case "edit-week": showDialog("week",book.weeks[index]);break;
+      case "anchors": showDialog("anchors",book);break;
+      case "add-task": {
+        const last=book.tasks.at(-1);
+        const t = {stage:filters.stage || last?.stage || "",module:filters.module || last?.module || "",task:"新验证任务",status:filters.status || "wait",estimate:"",actual:"",remainingMode:"auto",remaining:"",start:"",end:"",actualStart:"",actualEnd:"",note:""};
+        book.tasks.push(t);markChanged();showDialog("task",t);dialog.querySelector('[data-field="task"]').select();break;
+      }
+      case "add-week": {
+        const w = {date:today(),summary:"",next:""};book.weeks.push(w);markChanged();showDialog("week",w);break;
+      }
+      case "clear": blankFilters();renderTasks();break;
+      case "save": window.PlanHost.save();break;
+      case "import": byId("dv-file").click();break;
+      case "export": window.PlanHost.exportFile();break;
+      case "lock": window.PlanHost.lock();break;
+    }
+  });
+  byId("dv-search").addEventListener("input",e => {filters.search=e.target.value;renderTasks();});
+  byId("dv-filters").addEventListener("change",e => {const key=e.target.id.slice(3);if (["stage","module","status"].includes(key)) {filters[key]=e.target.value;renderTasks();}});
+  byId("dv-tools").addEventListener("change",e=>{if(e.target.id==="dv-preview-sheet"){previewName=e.target.value;renderWorkbook();byId("dv-preview-sheet").focus();}});
+  byId("dv-content").addEventListener("change",e => {
+    if (!e.target.hasAttribute("data-status")) return;
+    const i=Number(e.target.dataset.status);
+    book.tasks[i].status=e.target.value;markChanged();render();
+  });
+  byId("dv-file").addEventListener("change",e => {const file=e.target.files[0];e.target.value="";if(file) window.PlanHost.importFile(file);});
+  root.querySelector(".dv-tabs").addEventListener("keydown",e => {
+    const views=Array.from(root.querySelectorAll("[data-view]:not([hidden])"),el=>el.dataset.view);
+    const index=views.indexOf(view);
+    const next={"ArrowRight":(index+1)%views.length,"ArrowLeft":(index+views.length-1)%views.length,"Home":0,"End":views.length-1}[e.key];
+    if (next == null) return;e.preventDefault();view=views[next];render();byId("dv-tab-"+view).focus();
+  });
+  document.addEventListener("keydown",e => {
+    if (book && !root.hidden && !e.repeat && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {e.preventDefault();if (!dialog.open || dialogValid()) window.PlanHost.save();}
+  });
+  window.Editor = {
+    show(nextBook) {
+      if (dialog.open) dialog.close();
+      book=nextBook;blankFilters();view="tasks";previewName="";byId("dv-sheet").textContent=book.sheetName || "个人页";
+      root.hidden=false;setDirty(false);render();
+    },
+    dirty:setDirty
+  };
+})();
+</script>
+<script>
+window.PLAN_SEED = {"salt":"Mqa4/r6fN7fA/nSZd3d3Gg==","iv":"R97p6Ik+OzS4Ezp8","data":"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"};
+</script>
+<script>
+/* 口令仅用于浏览器内解密。设备存档与分发模板采用独立的盐。 */
+(() => {
+  'use strict';
+  const locked = document.createElement('section');
+  locked.id = 'plan-lock';
+  locked.innerHTML = `<style>
+    #plan-lock{min-height:100svh;display:grid;place-items:center;background:#edf2f2;color:#193734;padding:20px;box-sizing:border-box;font-family:system-ui,"Microsoft YaHei",sans-serif}
+    #plan-lock[hidden]{display:none}#plan-lock form{width:min(100%,420px);box-sizing:border-box;background:#fff;border:1px solid #cbdad6;border-top:5px solid #216658;border-radius:16px;padding:clamp(24px,5vw,42px);box-shadow:0 12px 42px #213f3612}#plan-lock h1{font-size:30px;letter-spacing:-.04em;margin:8px 0 12px;color:#163b33}#plan-lock p{line-height:1.7;font-size:15px;color:#45615c}
+    #plan-lock label{display:block;font-weight:650;margin:22px 0 6px}#plan-lock input,#plan-lock button{box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:12px}#plan-lock input{border:1px solid #8ba39c;background:white;color:#17392e}#plan-lock button{margin-top:14px;background:#14594c;color:#fff;border:0;cursor:pointer;font-weight:650}#plan-lock button:disabled{opacity:.65}#plan-lock [role=alert]{color:#a03228;font-size:14px;min-height:1.5em;margin:6px 0 0}
+    #plan-toast{position:fixed;z-index:1000;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;padding:.85em 1.2em;border-radius:10px;background:#193e36;color:white;font:15px/1.5 system-ui;box-shadow:0 4px 22px #122b2540}
+  </style><form><h1>DV_PLAN 工作台</h1><p>输入个人档案口令，打开此设备保存的验证计划。</p><label for="plan-password">访问口令</label><input type="password" id="plan-password" autocomplete="current-password" required><button type="submit">解锁工作台</button><p role="alert"></p></form>`;
+  document.body.prepend(locked);
+  const toast = document.createElement('div');
+  toast.id = 'plan-toast';
+  toast.setAttribute('role', 'status');
+  toast.hidden = true;
+  document.body.append(toast);
+  const main = document.querySelector('#editor');
+  const form = locked.querySelector('form');
+  const password = form.querySelector('input');
+  const error = form.querySelector('[role=alert]');
+  let current, key, salt, sheetName, revision = 0, changes = 0;
+  let dirty = false, busy = false, timer, dbPromise;
+
+  function message(value) {
+    clearTimeout(timer);
+    toast.textContent = value;
+    toast.hidden = false;
+    timer = setTimeout(() => { toast.hidden = true; }, 6500);
+  }
+  function database() {
+    if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('dv-plan-personal-v1', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('plans');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    }).catch(err => { dbPromise = null; throw err; });
+    return dbPromise;
+  }
+  async function read() {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const req = db.transaction('plans').objectStore('plans').get('personal');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function write(record, expected) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('plans', 'readwrite');
+      const store = tx.objectStore('plans');
+      const req = store.get('personal');
+      let conflict = false;
+      req.onsuccess = () => {
+        if ((req.result?.revision ?? 0) !== expected) {
+          conflict = true;
+          tx.abort();
+        } else store.put(record, 'personal');
+      };
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(conflict ? new Error('另一个窗口已保存更新。请先导出本窗口的 Excel 备份，然后刷新读取最新存档。') : tx.error || new Error('设备存储未完成写入。'));
+    });
+  }
+  const from64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+  const random = n => crypto.getRandomValues(new Uint8Array(n));
+  async function derive(material, saltBytes) {
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt:saltBytes, iterations:600000, hash:'SHA-256'}, material,
+      {name:'AES-GCM', length:256}, false, ['decrypt','encrypt']);
+  }
+  async function unlock(event) {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    error.textContent = '正在解锁…';
+    try {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.value.trim()), 'PBKDF2', false, ['deriveKey']);
+      const seed = window.PLAN_SEED;
+      const seedKey = await derive(material, from64(seed.salt));
+      let bytes;
+      try {
+        bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(seed.iv)}, seedKey, from64(seed.data));
+      } catch { throw new Error('口令不正确或初始文件受损，请重新输入。'); }
+      let book = PlanBook.open(new Uint8Array(bytes));
+      sheetName = book.sheetName;
+      const previous = await read();
+      salt = previous?.salt ?? random(16);
+      key = await derive(material, salt);
+      if (previous) {
+        const decrypted = await crypto.subtle.decrypt({name:'AES-GCM',iv:previous.iv}, key, previous.data);
+        book = PlanBook.open(new Uint8Array(decrypted), sheetName);
+      }
+      current = book;
+      revision = previous?.revision ?? 0;
+      dirty = false;
+      password.value = '';
+      main.hidden = false;
+      Editor.show(current);
+      Editor.dirty(false);
+      locked.hidden = true;
+      error.textContent = '';
+    } catch (err) {
+      error.textContent = '无法打开工作台。' + err.message;
+      main.hidden = true;
+    } finally { button.disabled = false; }
+  }
+  form.addEventListener('submit', unlock);
+  function changed() {
+    dirty = true;
+    changes++;
+    Editor.dirty(true);
+  }
+  async function save() {
+    if (busy || !current) return false;
+    busy = true;
+    const requested = changes;
+    try {
+      const bytes = PlanBook.export(current);
+      const iv = random(12);
+      const data = await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, bytes);
+      await write({revision:revision + 1, salt, iv, data}, revision);
+      revision++;
+      if (requested === changes) { dirty = false; Editor.dirty(false); }
+      message(dirty ? '已保存。保存期间的新修改仍待保存。' : '已加密保存到当前浏览器。');
+      return true;
+    } catch (err) { message('保存失败。' + err.message); return false; }
+    finally { busy = false; }
+  }
+  async function importFile(file) {
+    if (!file || busy || !current) return false;
+    busy = true;
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const candidate = PlanBook.open(bytes, sheetName);
+      if (candidate.sheetName !== sheetName) throw new Error('找不到当前个人工作表。');
+      if (!confirm(`导入《${file.name}》？其中有 ${candidate.sheetNames.length} 张工作表，个人页有 ${candidate.tasks.length} 项任务。将替换当前编辑内容，点击保存后写入本机。`)) return false;
+      current = candidate;
+      Editor.show(current);
+      changed();
+      message('已载入整本工作簿。核对个人页后点击保存。');
+      return true;
+    } catch (err) { message('导入失败。' + err.message); return false; }
+    finally { busy = false; }
+  }
+  function exportFile() {
+    if (!current) return;
+    try {
+      const bytes = PlanBook.export(current);
+      const blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DV_PLAN_' + new Date().toISOString().replace(/[:.]/g,'-') + '.xlsx';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      message('已生成整本 Excel，文件包含明文计划。');
+    } catch (err) { message('导出失败。' + err.message); }
+  }
+  function lock() {
+    if (busy || (dirty && !confirm('尚有未保存的修改，放弃修改并锁定工作台？'))) return;
+    dirty = false;
+    location.reload();
+  }
+  addEventListener('beforeunload', event => {
+    if (dirty) { event.preventDefault(); event.returnValue = ''; }
+  });
+  window.PlanHost = {changed, save, importFile, exportFile, lock};
+})();
+
+</script>
+</body>
+</html>
